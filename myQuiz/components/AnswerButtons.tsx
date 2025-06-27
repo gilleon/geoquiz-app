@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Toast from 'react-native-toast-message';
 import { colors, spacing, typography } from '../styles/theme';
 
 interface AnswerButtonsProps {
@@ -8,13 +9,15 @@ interface AnswerButtonsProps {
   userAnswer: boolean | null;
   correctAnswer: boolean;
   isAnswered: boolean;
+  explanation?: string;
 }
 
 export function AnswerButtons({ 
   onAnswer, 
   userAnswer, 
   correctAnswer, 
-  isAnswered 
+  isAnswered,
+  explanation 
 }: AnswerButtonsProps) {
   
   const getButtonStyle = (answer: boolean) => {
@@ -85,6 +88,29 @@ export function AnswerButtons({
   const handlePress = (answer: boolean) => {
     if (!isAnswered) {
       onAnswer(answer);
+      
+      // Show toast based on correctness
+      if (answer === correctAnswer) {
+        Toast.show({
+          type: 'success',
+          text1: 'Correct! 🎉',
+          text2: explanation || 'Well done!',
+          position: 'top',
+          visibilityTime: 3000,
+          autoHide: true,
+          topOffset: 60,
+        });
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Not quite... 🤔',
+          text2: explanation || 'Try again next time!',
+          position: 'top',
+          visibilityTime: 3000,
+          autoHide: true,
+          topOffset: 60,
+        });
+      }
     }
   };
 

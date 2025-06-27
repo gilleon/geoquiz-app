@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, SafeAreaView } from 'react-native';
 import { router } from 'expo-router';
+import Toast from 'react-native-toast-message';
 import { QuizHeader } from '../components/QuizHeader';
 import { QuizNavigation } from '../components/QuizNavigation';
 import { AnswerButtons } from '../components/AnswerButtons';
@@ -88,14 +89,6 @@ export default function QuizScreen() {
           category={currentQuestion.category}
         />
 
-        {/* Navigation Component */}
-        <QuizNavigation
-          onPrevious={goToPrevious}
-          onNext={goToNext}
-          isFirstQuestion={isFirstQuestion}
-          isLastQuestion={isLastQuestion}
-        />
-
         {/* Question Display Component */}
         <QuestionDisplay
           question={currentQuestion}
@@ -111,15 +104,27 @@ export default function QuizScreen() {
           userAnswer={userAnswer}
           correctAnswer={currentQuestion.correctAnswer}
           isAnswered={isAnswered}
+          explanation={currentQuestion.explanation}
+        />
+
+        {/* Navigation Component */}
+        <QuizNavigation
+          onPrevious={goToPrevious}
+          onNext={goToNext}
+          isFirstQuestion={isFirstQuestion}
+          isLastQuestion={isLastQuestion}
         />
 
         {/* Explanation Component */}
         <QuizExplanation
-          explanation={currentQuestion.explanation || ''}
+          explanation={currentQuestion.explanation || ""}
           isCorrect={userAnswer === currentQuestion.correctAnswer}
           isVisible={isAnswered && !!currentQuestion.explanation}
         />
       </View>
+
+      {/* Toast Component */}
+      <Toast />
     </SafeAreaView>
   );
 }
