@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
     marginTop: spacing.lg,
     textAlign: "center",
-    color: colors.primary,
+    color: colors.secondary,
   },
   bankContainer: {
     gap: spacing.md,
