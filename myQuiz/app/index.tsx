@@ -1,19 +1,18 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
-import { Link } from "expo-router";
+import { View, Text, StyleSheet } from "react-native";
+import { QuizBankCard } from "../components/QuizBankCard";
+import { QUIZ_BANKS } from "../data/quizBanks";
+import { colors, spacing, typography } from "../styles/theme";
 
 export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Select a Quiz Bank</Text>
 
-      <Link href="/quiz" asChild>
-        <TouchableOpacity style={styles.bankCard}>
-          <Text style={styles.bankTitle}>🧠 General Knowledge Quiz</Text>
-          <Text style={styles.bankDescription}>
-            Test your knowledge with true/false questions!
-          </Text>
-        </TouchableOpacity>
-      </Link>
+      <View style={styles.bankContainer}>
+        {QUIZ_BANKS.map((bank) => (
+          <QuizBankCard key={bank.id} bank={bank} />
+        ))}
+      </View>
     </View>
   );
 }
@@ -21,35 +20,19 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f6fafd",
-    padding: 40,
+    backgroundColor: colors.background,
+    padding: spacing.lg,
     justifyContent: "flex-start",
-    alignItems: "center",
+    alignItems: "stretch",
   },
   title: {
-    fontSize: 26,
-    fontWeight: "bold",
-    marginBottom: 30,
+    ...typography.title,
+    marginBottom: spacing.xl,
+    marginTop: spacing.lg,
     textAlign: "center",
-    color: "#118ab2",
+    color: colors.primary,
   },
-  bankCard: {
-    backgroundColor: "#ffffff",
-    padding: 20,
-    borderRadius: 12,
-    elevation: 4,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-  },
-  bankTitle: {
-    fontSize: 20,
-    fontWeight: "600",
-    marginBottom: 10,
-  },
-  bankDescription: {
-    fontSize: 14,
-    color: "#666",
+  bankContainer: {
+    gap: spacing.md,
   },
 });
