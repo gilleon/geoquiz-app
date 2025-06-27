@@ -20,137 +20,84 @@ export function AnswerButtons({
   explanation 
 }: AnswerButtonsProps) {
   
-  const getButtonStyle = (answer: boolean) => {
+  const getAnswerStyles = (answer: boolean) => {
     if (!isAnswered) {
-      return styles.answerButton;
+      return { style: styles.answerButton, textStyle: styles.answerText, iconColor: colors.primary, icon: null };
+    }
+
+    const isCorrect = answer === correctAnswer;
+    const isUserWrong = answer === userAnswer && userAnswer !== correctAnswer;
+    
+    if (isCorrect) {
+      return {
+        style: [styles.answerButton, styles.correctAnswer],
+        textStyle: [styles.answerText, styles.correctText],
+        iconColor: '#155724',
+        icon: <Ionicons name="checkmark-circle" size={20} color="#155724" />
+      };
     }
     
-    // Show correct answer in green
-    if (answer === correctAnswer) {
-      return [styles.answerButton, styles.correctAnswer];
+    if (isUserWrong) {
+      return {
+        style: [styles.answerButton, styles.incorrectAnswer],
+        textStyle: [styles.answerText, styles.incorrectText],
+        iconColor: '#721c24',
+        icon: <Ionicons name="close-circle" size={20} color="#721c24" />
+      };
     }
     
-    // Show user's wrong answer in red
-    if (answer === userAnswer && userAnswer !== correctAnswer) {
-      return [styles.answerButton, styles.incorrectAnswer];
-    }
-    
-    // Dim other buttons
-    return [styles.answerButton, styles.disabledButton];
+    return {
+      style: [styles.answerButton, styles.disabledButton],
+      textStyle: [styles.answerText, styles.disabledText],
+      iconColor: '#6c757d',
+      icon: null
+    };
   };
 
-  const getButtonTextStyle = (answer: boolean) => {
-    if (!isAnswered) {
-      return styles.answerText;
-    }
-    
-    if (answer === correctAnswer) {
-      return [styles.answerText, styles.correctText];
-    }
-    
-    if (answer === userAnswer && userAnswer !== correctAnswer) {
-      return [styles.answerText, styles.incorrectText];
-    }
-    
-    return [styles.answerText, styles.disabledText];
-  };
-
-  const getIconColor = (answer: boolean) => {
-    if (!isAnswered) {
-      return colors.primary;
-    }
-    
-    if (answer === correctAnswer) {
-      return '#155724';
-    }
-    
-    if (answer === userAnswer && userAnswer !== correctAnswer) {
-      return '#721c24';
-    }
-    
-    return '#6c757d';
-  };
-
-  const getFeedbackIcon = (answer: boolean) => {
-    if (!isAnswered) return null;
-    
-    if (answer === correctAnswer) {
-      return <Ionicons name="checkmark-circle" size={20} color="#155724" />;
-    }
-    
-    if (answer === userAnswer && userAnswer !== correctAnswer) {
-      return <Ionicons name="close-circle" size={20} color="#721c24" />;
-    }
-    
-    return null;
+  const showToast = (answer: boolean) => {
+    const isCorrect = answer === correctAnswer;
+    Toast.show({
+      type: isCorrect ? "success" : "error",
+      text1: isCorrect ? "Correct! 🎉" : "Not quite... 🤔",
+      text2: explanation || (isCorrect ? "Well done!" : "Try again next time!"),
+      position: "top",
+      visibilityTime: 3000,
+      autoHide: true,
+      topOffset: 60,
+    });
   };
 
   const handlePress = (answer: boolean) => {
     if (!isAnswered) {
       onAnswer(answer);
-      
-      // Show toast based on correctness
-      if (answer === correctAnswer) {
-        Toast.show({
-          type: 'success',
-          text1: 'Correct! 🎉',
-          text2: explanation || 'Well done!',
-          position: 'top',
-          visibilityTime: 3000,
-          autoHide: true,
-          topOffset: 60,
-        });
-      } else {
-        Toast.show({
-          type: 'error',
-          text1: 'Not quite... 🤔',
-          text2: explanation || 'Try again next time!',
-          position: 'top',
-          visibilityTime: 3000,
-          autoHide: true,
-          topOffset: 60,
-        });
-      }
+      showToast(answer);
     }
+  };
+
+  const renderButton = (answer: boolean, label: string, iconName: string) => {
+    const { style, textStyle, iconColor, icon } = getAnswerStyles(answer);
+    
+    return (
+      <TouchableOpacity
+        style={style}
+        onPress={() => handlePress(answer)}
+        disabled={isAnswered}
+        accessibilityLabel={label}
+        accessibilityHint={`Select ${label.toLowerCase()} as your answer`}
+      >
+        <View style={styles.buttonContent}>
+          <Ionicons name={iconName as any} size={24} color={iconColor} />
+          <Text style={textStyle}>{label}</Text>
+          {icon}
+        </View>
+      </TouchableOpacity>
+    );
   };
 
   return (
     <View style={styles.answersContainer}>
-      <TouchableOpacity
-        style={getButtonStyle(true)}
-        onPress={() => handlePress(true)}
-        disabled={isAnswered}
-        accessibilityLabel="True"
-        accessibilityHint="Select true as your answer"
-      >
-        <View style={styles.buttonContent}>
-          <Ionicons 
-            name="checkmark-outline" 
-            size={24} 
-            color={getIconColor(true)} 
-          />
-          <Text style={getButtonTextStyle(true)}>True</Text>
-          {getFeedbackIcon(true)}
-        </View>
-      </TouchableOpacity>
-      
-      <TouchableOpacity
-        style={getButtonStyle(false)}
-        onPress={() => handlePress(false)}
-        disabled={isAnswered}
-        accessibilityLabel="False"
-        accessibilityHint="Select false as your answer"
-      >
-        <View style={styles.buttonContent}>
-          <Ionicons 
-            name="close-outline" 
-            size={24} 
-            color={getIconColor(false)} 
-          />
-          <Text style={getButtonTextStyle(false)}>False</Text>
-          {getFeedbackIcon(false)}
-        </View>
-      </TouchableOpacity>
+      {renderButton(true, 'True', 'checkmark-outline')}
+      {renderButton(false, 'False', 'close-outline')}
     </View>
   );
 }

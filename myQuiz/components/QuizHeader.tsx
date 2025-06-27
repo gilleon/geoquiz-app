@@ -20,7 +20,6 @@ export function QuizHeader({
   
   return (
     <>
-      {/* Header Section */}
       <View style={styles.header}>
         <Text style={styles.questionCounter}>
           Question {currentQuestionIndex + 1} of {totalQuestions}
@@ -28,12 +27,10 @@ export function QuizHeader({
         <Text style={styles.score}>Score: {score}/{totalQuestions}</Text>
       </View>
 
-      {/* Progress Bar */}
       <View style={styles.progressBar}>
         <View style={[styles.progressFill, { width: `${progressPercentage}%` }]} />
       </View>
 
-      {/* Category Badge */}
       {category && (
         <View style={styles.categoryContainer}>
           <Text style={styles.categoryText}>{category}</Text>
