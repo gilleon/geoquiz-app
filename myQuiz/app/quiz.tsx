@@ -3,6 +3,7 @@ import { View, Text, SafeAreaView } from 'react-native';
 import { QuizNavigation } from '../components/QuizNavigation';
 import { AnswerButtons } from '../components/AnswerButtons';
 import { QuestionDisplay } from '../components/QuestionDisplay';
+import { QuizExplanation } from '../components/QuizExplanation';
 import { SAMPLE_QUESTIONS, Question } from '../data/questions';
 import { quizStyles } from '../styles/quizStyles';
 
@@ -93,15 +94,12 @@ export default function QuizScreen() {
           isAnswered={isAnswered}
         />
 
-        {/* Explanation */}
-        {isAnswered && currentQuestion.explanation && (
-          <View style={quizStyles.explanationContainer}>
-            <Text style={quizStyles.explanationTitle}>
-              {userAnswer === currentQuestion.correctAnswer ? "Correct! 🎉" : "Not quite... 🤔"}
-            </Text>
-            <Text style={quizStyles.explanationText}>{currentQuestion.explanation}</Text>
-          </View>
-        )}
+        {/* Explanation Component */}
+        <QuizExplanation
+          explanation={currentQuestion.explanation || ''}
+          isCorrect={userAnswer === currentQuestion.correctAnswer}
+          isVisible={isAnswered && !!currentQuestion.explanation}
+        />
       </View>
     </SafeAreaView>
   );
