@@ -1,15 +1,33 @@
 import React, { useState } from 'react';
-import { View, Text, SafeAreaView, TouchableOpacity } from 'react-native';
+import { View, Text, SafeAreaView } from 'react-native';
 import { QuizNavigation } from '../components/QuizNavigation';
+import { AnswerButtons } from '../components/AnswerButtons';
 import { SAMPLE_QUESTIONS, Question } from '../data/questions';
 import { quizStyles } from '../styles/quizStyles';
 
 export default function QuizScreen() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [userAnswers, setUserAnswers] = useState<(boolean | null)[]>(
+    new Array(SAMPLE_QUESTIONS.length).fill(null)
+  );
+  const [score, setScore] = useState(0);
   
   const totalQuestions = SAMPLE_QUESTIONS.length;
   const currentQuestion = SAMPLE_QUESTIONS[currentQuestionIndex];
   const progressPercentage = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+  const userAnswer = userAnswers[currentQuestionIndex];
+  const isAnswered = userAnswer !== null;
+
+  const handleAnswer = (answer: boolean) => {
+    const newAnswers = [...userAnswers];
+    newAnswers[currentQuestionIndex] = answer;
+    setUserAnswers(newAnswers);
+
+    // Calculate score
+    if (answer === currentQuestion.correctAnswer) {
+      setScore(score + 1);
+    }
+  };
 
   const goToPrevious = () => {
     if (currentQuestionIndex > 0) {
@@ -34,7 +52,7 @@ export default function QuizScreen() {
           <Text style={quizStyles.questionCounter}>
             Question {currentQuestionIndex + 1} of {totalQuestions}
           </Text>
-          <Text style={quizStyles.score}>Score: 0/{totalQuestions}</Text>
+          <Text style={quizStyles.score}>Score: {score}/{totalQuestions}</Text>
         </View>
 
         {/* Progress Bar */}
@@ -64,21 +82,20 @@ export default function QuizScreen() {
           </Text>
         </View>
 
-        {/* Answer Buttons */}
-        <View style={quizStyles.answersContainer}>
-          <TouchableOpacity style={quizStyles.answerButton}>
-            <Text style={quizStyles.answerText}>✓ True</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity style={quizStyles.answerButton}>
-            <Text style={quizStyles.answerText}>✗ False</Text>
-          </TouchableOpacity>
-        </View>
+        {/* Answer Buttons Component */}
+        <AnswerButtons
+          onAnswer={handleAnswer}
+          userAnswer={userAnswer}
+          correctAnswer={currentQuestion.correctAnswer}
+          isAnswered={isAnswered}
+        />
 
-        {/* Explanation Placeholder */}
-        {currentQuestion.explanation && (
+        {/* Explanation */}
+        {isAnswered && currentQuestion.explanation && (
           <View style={quizStyles.explanationContainer}>
-            <Text style={quizStyles.explanationTitle}>Did you know?</Text>
+            <Text style={quizStyles.explanationTitle}>
+              {userAnswer === currentQuestion.correctAnswer ? "Correct! 🎉" : "Not quite... 🤔"}
+            </Text>
             <Text style={quizStyles.explanationText}>{currentQuestion.explanation}</Text>
           </View>
         )}
