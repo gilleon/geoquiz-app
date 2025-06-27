@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, SafeAreaView } from 'react-native';
+import { View, SafeAreaView } from 'react-native';
+import { QuizHeader } from '../components/QuizHeader';
 import { QuizNavigation } from '../components/QuizNavigation';
 import { AnswerButtons } from '../components/AnswerButtons';
 import { QuestionDisplay } from '../components/QuestionDisplay';
@@ -49,25 +50,14 @@ export default function QuizScreen() {
   return (
     <SafeAreaView style={quizStyles.container}>
       <View style={quizStyles.content}>
-        {/* Header Section */}
-        <View style={quizStyles.header}>
-          <Text style={quizStyles.questionCounter}>
-            Question {currentQuestionIndex + 1} of {totalQuestions}
-          </Text>
-          <Text style={quizStyles.score}>Score: {score}/{totalQuestions}</Text>
-        </View>
-
-        {/* Progress Bar */}
-        <View style={quizStyles.progressBar}>
-          <View style={[quizStyles.progressFill, { width: `${progressPercentage}%` }]} />
-        </View>
-
-        {/* Category Badge */}
-        {currentQuestion.category && (
-          <View style={quizStyles.categoryContainer}>
-            <Text style={quizStyles.categoryText}>{currentQuestion.category}</Text>
-          </View>
-        )}
+        {/* Quiz Header Component */}
+        <QuizHeader
+          currentQuestionIndex={currentQuestionIndex}
+          totalQuestions={totalQuestions}
+          score={score}
+          progressPercentage={progressPercentage}
+          category={currentQuestion.category}
+        />
 
         {/* Navigation Component */}
         <QuizNavigation
