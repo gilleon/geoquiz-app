@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, SafeAreaView } from 'react-native';
+import { router } from 'expo-router';
 import { QuizHeader } from '../components/QuizHeader';
 import { QuizNavigation } from '../components/QuizNavigation';
 import { AnswerButtons } from '../components/AnswerButtons';
@@ -20,6 +21,23 @@ export default function QuizScreen() {
     setQuestions(randomizedQuestions);
     setUserAnswers(new Array(randomizedQuestions.length).fill(null));
   }, []);
+
+  // Check if quiz is completed and navigate to completion screen
+  useEffect(() => {
+    if (questions.length > 0) {
+      const answeredCount = userAnswers.filter(answer => answer !== null).length;
+      if (answeredCount === questions.length) {
+        // Navigate to completion screen with score data
+        router.push({
+          pathname: '/quiz-complete',
+          params: {
+            score: score.toString(),
+            totalQuestions: questions.length.toString()
+          }
+        });
+      }
+    }
+  }, [userAnswers, questions.length, score]);
 
   // Don't render until questions are loaded
   if (questions.length === 0) {
