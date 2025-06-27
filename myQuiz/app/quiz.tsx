@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, SafeAreaView } from 'react-native';
 import { QuizNavigation } from '../components/QuizNavigation';
 import { AnswerButtons } from '../components/AnswerButtons';
+import { QuestionDisplay } from '../components/QuestionDisplay';
 import { SAMPLE_QUESTIONS, Question } from '../data/questions';
 import { quizStyles } from '../styles/quizStyles';
 
@@ -75,12 +76,14 @@ export default function QuizScreen() {
           isLastQuestion={isLastQuestion}
         />
 
-        {/* Question Section */}
-        <View style={quizStyles.questionContainer}>
-          <Text style={quizStyles.questionText}>
-            {currentQuestion.question}
-          </Text>
-        </View>
+        {/* Question Display Component */}
+        <QuestionDisplay
+          question={currentQuestion}
+          currentQuestionIndex={currentQuestionIndex}
+          totalQuestions={totalQuestions}
+          userAnswer={userAnswer}
+          isAnswered={isAnswered}
+        />
 
         {/* Answer Buttons Component */}
         <AnswerButtons

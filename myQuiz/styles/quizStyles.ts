@@ -51,19 +51,6 @@ export const quizStyles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-  questionContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: spacing.xl,
-  },
-  questionText: {
-    ...typography.title,
-    fontSize: 22,
-    lineHeight: 32,
-    textAlign: 'center',
-    color: colors.textPrimary,
-  },
   explanationContainer: {
     backgroundColor: '#e3f2fd',
     padding: spacing.lg,
