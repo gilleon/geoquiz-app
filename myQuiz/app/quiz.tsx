@@ -1,116 +1,36 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  SafeAreaView,
-  TouchableOpacity,
-  StyleSheet,
-  Text,
-} from "react-native";
-import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { View, SafeAreaView } from "react-native";
 import Toast from "react-native-toast-message";
 import { QuizHeader } from "../components/QuizHeader";
 import { QuizNavigation } from "../components/QuizNavigation";
 import { AnswerButtons } from "../components/AnswerButtons";
 import { QuestionDisplay } from "../components/QuestionDisplay";
-import {
-  SAMPLE_QUESTIONS,
-  Question,
-  getRandomQuestions,
-} from "../data/questions";
+import { CheatButton } from "../components/CheatButton";
+import { useQuiz } from "../hooks/useQuiz";
 import { quizStyles } from "../styles/quizStyles";
-import { colors, spacing } from "../styles/theme";
 
 export default function QuizScreen() {
-  const [questions, setQuestions] = useState<Question[]>([]);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [userAnswers, setUserAnswers] = useState<(boolean | null)[]>([]);
-  const [score, setScore] = useState(0);
+  const {
+    questions,
+    currentQuestionIndex,
+    currentQuestion,
+    userAnswer,
+    isAnswered,
+    score,
+    progressPercentage,
+    handleAnswer,
+    navigate,
+    handleCheat,
+  } = useQuiz();
 
-  useEffect(() => {
-    const randomizedQuestions = getRandomQuestions(SAMPLE_QUESTIONS.length);
-    setQuestions(randomizedQuestions);
-    setUserAnswers(new Array(randomizedQuestions.length).fill(null));
-  }, []);
-
-  useEffect(() => {
-    if (questions.length > 0) {
-      const answeredCount = userAnswers.filter(
-        (answer) => answer !== null
-      ).length;
-      if (answeredCount === questions.length) {
-        setTimeout(() => {
-          router.push({
-            pathname: "/quiz-complete",
-            params: {
-              score: score.toString(),
-              totalQuestions: questions.length.toString(),
-            },
-          });
-        }, 1500);
-      }
-    }
-  }, [userAnswers, questions.length, score]);
-
-  if (questions.length === 0) {
-    return null;
-  }
-
-  const totalQuestions = questions.length;
-  const currentQuestion = questions[currentQuestionIndex];
-  const progressPercentage =
-    ((currentQuestionIndex + 1) / totalQuestions) * 100;
-  const userAnswer = userAnswers[currentQuestionIndex];
-  const isAnswered = userAnswer !== null;
-
-  const handleAnswer = (answer: boolean) => {
-    const newAnswers = [...userAnswers];
-    newAnswers[currentQuestionIndex] = answer;
-    setUserAnswers(newAnswers);
-
-    if (answer === currentQuestion.correctAnswer) {
-      setScore(score + 1);
-    }
-
-    if (currentQuestionIndex < totalQuestions - 1) {
-      setTimeout(() => {
-        setCurrentQuestionIndex(currentQuestionIndex + 1);
-      }, 2000);
-    }
-  };
-
-  const goToPrevious = () => {
-    if (currentQuestionIndex > 0) {
-      setCurrentQuestionIndex(currentQuestionIndex - 1);
-    }
-  };
-
-  const goToNext = () => {
-    if (currentQuestionIndex < totalQuestions - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
-    }
-  };
-
-  const handleCheat = () => {
-    router.push({
-      pathname: "/cheat",
-      params: {
-        correctAnswer: currentQuestion.correctAnswer.toString(),
-        question: currentQuestion.question,
-        currentQuestionIndex: currentQuestionIndex.toString(),
-      },
-    });
-  };
-
-  const isFirstQuestion = currentQuestionIndex === 0;
-  const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
+  if (questions.length === 0) return null;
 
   return (
     <SafeAreaView style={quizStyles.container}>
       <View style={quizStyles.content}>
         <QuizHeader
           currentQuestionIndex={currentQuestionIndex}
-          totalQuestions={totalQuestions}
+          totalQuestions={questions.length}
           score={score}
           progressPercentage={progressPercentage}
           category={currentQuestion.category}
@@ -119,7 +39,7 @@ export default function QuizScreen() {
         <QuestionDisplay
           question={currentQuestion}
           currentQuestionIndex={currentQuestionIndex}
-          totalQuestions={totalQuestions}
+          totalQuestions={questions.length}
           userAnswer={userAnswer}
           isAnswered={isAnswered}
         />
@@ -133,50 +53,18 @@ export default function QuizScreen() {
         />
 
         <QuizNavigation
-          onPrevious={goToPrevious}
-          onNext={goToNext}
-          isFirstQuestion={isFirstQuestion}
-          isLastQuestion={isLastQuestion}
+          onPrevious={() => navigate('prev')}
+          onNext={() => navigate('next')}
+          isFirstQuestion={currentQuestionIndex === 0}
+          isLastQuestion={currentQuestionIndex === questions.length - 1}
         />
 
-        {!isAnswered && (
-          <View style={styles.cheatContainer}>
-            <TouchableOpacity style={styles.cheatButton} onPress={handleCheat}>
-              <Ionicons name="eye-outline" size={16} color="#ff6b35" />
-              <Text style={styles.cheatButtonText}>Cheat</Text>
-            </TouchableOpacity>
-          </View>
-        )}
+        <CheatButton 
+          onCheat={handleCheat}
+          isVisible={!isAnswered}
+        />
       </View>
-
       <Toast />
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  cheatContainer: {
-    alignItems: "flex-end",
-    marginBottom: spacing.sm,
-  },
-  cheatButton: {
-    backgroundColor: colors.cardBackground,
-    padding: spacing.sm,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#ff6b35",
-    elevation: 2,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  cheatButtonText: {
-    color: "#ff6b35",
-    marginLeft: 6,
-    fontWeight: "bold",
-    fontSize: 16,
-  },
-});
