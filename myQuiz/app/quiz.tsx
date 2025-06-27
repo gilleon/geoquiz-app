@@ -1,16 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity } from 'react-native';
 import { QuizNavigation } from '../components/QuizNavigation';
+import { SAMPLE_QUESTIONS, Question } from '../data/questions';
 import { colors, spacing, typography } from '../styles/theme';
-
-// Sample questions for now
-const SAMPLE_QUESTIONS = [
-  "The Great Wall of China is visible from space with the naked eye.",
-  "Lightning never strikes the same place twice.",
-  "A group of flamingos is called a 'flamboyance'.",
-  "Bananas are berries, but strawberries are not.",
-  "The human brain uses about 20% of the body's total energy."
-];
 
 export default function QuizScreen() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -50,6 +42,13 @@ export default function QuizScreen() {
           <View style={[styles.progressFill, { width: `${progressPercentage}%` }]} />
         </View>
 
+        {/* Category Badge */}
+        {currentQuestion.category && (
+          <View style={styles.categoryContainer}>
+            <Text style={styles.categoryText}>{currentQuestion.category}</Text>
+          </View>
+        )}
+
         {/* Navigation Component */}
         <QuizNavigation
           onPrevious={goToPrevious}
@@ -61,7 +60,7 @@ export default function QuizScreen() {
         {/* Question Section */}
         <View style={styles.questionContainer}>
           <Text style={styles.questionText}>
-            {currentQuestion}
+            {currentQuestion.question}
           </Text>
         </View>
 
@@ -75,6 +74,14 @@ export default function QuizScreen() {
             <Text style={styles.answerText}>✗ False</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Explanation Placeholder */}
+        {currentQuestion.explanation && (
+          <View style={styles.explanationContainer}>
+            <Text style={styles.explanationTitle}>Did you know?</Text>
+            <Text style={styles.explanationText}>{currentQuestion.explanation}</Text>
+          </View>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -116,6 +123,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: 4,
   },
+  categoryContainer: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: 16,
+    marginBottom: spacing.md,
+  },
+  categoryText: {
+    ...typography.cardDescription,
+    color: colors.cardBackground,
+    fontSize: 12,
+    fontWeight: '600',
+  },
   questionContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -131,7 +152,7 @@ const styles = StyleSheet.create({
   },
   answersContainer: {
     gap: spacing.lg,
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
   answerButton: {
     backgroundColor: colors.cardBackground,
@@ -149,5 +170,24 @@ const styles = StyleSheet.create({
   answerText: {
     ...typography.cardTitle,
     color: colors.textPrimary,
+  },
+  explanationContainer: {
+    backgroundColor: '#e3f2fd',
+    padding: spacing.lg,
+    borderRadius: spacing.sm,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.primary,
+    marginTop: spacing.md,
+  },
+  explanationTitle: {
+    ...typography.cardTitle,
+    fontSize: 16,
+    color: colors.textPrimary,
+    marginBottom: spacing.xs,
+  },
+  explanationText: {
+    ...typography.cardDescription,
+    color: colors.textPrimary,
+    fontStyle: 'italic',
   },
 });
