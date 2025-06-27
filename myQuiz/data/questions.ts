@@ -49,8 +49,27 @@ export function getQuestionsByCategory(category: string): Question[] {
   return SAMPLE_QUESTIONS.filter(q => q.category === category);
 }
 
-// Helper function to get random questions
+// Enhanced helper function to get random questions with better shuffling
 export function getRandomQuestions(count: number): Question[] {
-  const shuffled = [...SAMPLE_QUESTIONS].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, count);
+  const shuffled = [...SAMPLE_QUESTIONS];
+  
+  // Fisher-Yates shuffle algorithm for better randomization
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  
+  return shuffled.slice(0, Math.min(count, shuffled.length));
+}
+
+// Helper function to shuffle existing array of questions
+export function shuffleQuestions(questions: Question[]): Question[] {
+  const shuffled = [...questions];
+  
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  
+  return shuffled;
 }

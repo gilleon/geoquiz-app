@@ -1,22 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, SafeAreaView } from 'react-native';
 import { QuizHeader } from '../components/QuizHeader';
 import { QuizNavigation } from '../components/QuizNavigation';
 import { AnswerButtons } from '../components/AnswerButtons';
 import { QuestionDisplay } from '../components/QuestionDisplay';
 import { QuizExplanation } from '../components/QuizExplanation';
-import { SAMPLE_QUESTIONS, Question } from '../data/questions';
+import { SAMPLE_QUESTIONS, Question, getRandomQuestions } from '../data/questions';
 import { quizStyles } from '../styles/quizStyles';
 
 export default function QuizScreen() {
+  const [questions, setQuestions] = useState<Question[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [userAnswers, setUserAnswers] = useState<(boolean | null)[]>(
-    new Array(SAMPLE_QUESTIONS.length).fill(null)
-  );
+  const [userAnswers, setUserAnswers] = useState<(boolean | null)[]>([]);
   const [score, setScore] = useState(0);
   
-  const totalQuestions = SAMPLE_QUESTIONS.length;
-  const currentQuestion = SAMPLE_QUESTIONS[currentQuestionIndex];
+  // Initialize randomized questions on component mount
+  useEffect(() => {
+    const randomizedQuestions = getRandomQuestions(SAMPLE_QUESTIONS.length);
+    setQuestions(randomizedQuestions);
+    setUserAnswers(new Array(randomizedQuestions.length).fill(null));
+  }, []);
+
+  // Don't render until questions are loaded
+  if (questions.length === 0) {
+    return null; // or a loading spinner
+  }
+
+  const totalQuestions = questions.length;
+  const currentQuestion = questions[currentQuestionIndex];
   const progressPercentage = ((currentQuestionIndex + 1) / totalQuestions) * 100;
   const userAnswer = userAnswers[currentQuestionIndex];
   const isAnswered = userAnswer !== null;
