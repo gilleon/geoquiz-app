@@ -64,27 +64,6 @@ export const quizStyles = StyleSheet.create({
     textAlign: 'center',
     color: colors.textPrimary,
   },
-  answersContainer: {
-    gap: spacing.lg,
-    marginBottom: spacing.lg,
-  },
-  answerButton: {
-    backgroundColor: colors.cardBackground,
-    padding: spacing.lg,
-    borderRadius: spacing.sm,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: colors.primary,
-    elevation: 2,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  answerText: {
-    ...typography.cardTitle,
-    color: colors.textPrimary,
-  },
   explanationContainer: {
     backgroundColor: '#e3f2fd',
     padding: spacing.lg,
