@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { View, SafeAreaView } from 'react-native';
+import { View, SafeAreaView, TouchableOpacity, StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { QuizHeader } from '../components/QuizHeader';
 import { QuizNavigation } from '../components/QuizNavigation';
 import { AnswerButtons } from '../components/AnswerButtons';
 import { QuestionDisplay } from '../components/QuestionDisplay';
-import { QuizExplanation } from '../components/QuizExplanation';
 import { SAMPLE_QUESTIONS, Question, getRandomQuestions } from '../data/questions';
 import { quizStyles } from '../styles/quizStyles';
+import { colors, spacing } from '../styles/theme';
 
 export default function QuizScreen() {
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -74,6 +75,17 @@ export default function QuizScreen() {
     }
   };
 
+  const handleCheat = () => {
+    router.push({
+      pathname: '/cheat',
+      params: {
+        correctAnswer: currentQuestion.correctAnswer.toString(),
+        question: currentQuestion.question,
+        currentQuestionIndex: currentQuestionIndex.toString()
+      }
+    });
+  };
+
   const isFirstQuestion = currentQuestionIndex === 0;
   const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
 
@@ -115,12 +127,18 @@ export default function QuizScreen() {
           isLastQuestion={isLastQuestion}
         />
 
-        {/* Explanation Component */}
-        <QuizExplanation
-          explanation={currentQuestion.explanation || ""}
-          isCorrect={userAnswer === currentQuestion.correctAnswer}
-          isVisible={isAnswered && !!currentQuestion.explanation}
-        />
+        {/* Cheat Button - Only show if question not answered */}
+        {!isAnswered && (
+          <View style={styles.cheatContainer}>
+            <TouchableOpacity 
+              style={styles.cheatButton} 
+              onPress={handleCheat}
+            >
+              <Ionicons name="eye-outline" size={16} color="#ff6b35" />
+              <Text style={styles.cheatButtonText}>Cheat</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
 
       {/* Toast Component */}
@@ -128,3 +146,30 @@ export default function QuizScreen() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  cheatContainer: {
+    alignItems: 'flex-end',
+    marginBottom: spacing.sm,
+  },
+  cheatButton: {
+    backgroundColor: colors.cardBackground,
+    padding: spacing.sm,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#ff6b35',
+    elevation: 2,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  cheatButtonText: {
+    color: '#ff6b35',
+    marginLeft: 6,
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+});
