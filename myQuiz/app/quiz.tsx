@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity } from 'react-native';
+import { View, Text, SafeAreaView, TouchableOpacity } from 'react-native';
 import { QuizNavigation } from '../components/QuizNavigation';
 import { SAMPLE_QUESTIONS, Question } from '../data/questions';
-import { colors, spacing, typography } from '../styles/theme';
+import { quizStyles } from '../styles/quizStyles';
 
 export default function QuizScreen() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -27,25 +27,25 @@ export default function QuizScreen() {
   const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
+    <SafeAreaView style={quizStyles.container}>
+      <View style={quizStyles.content}>
         {/* Header Section */}
-        <View style={styles.header}>
-          <Text style={styles.questionCounter}>
+        <View style={quizStyles.header}>
+          <Text style={quizStyles.questionCounter}>
             Question {currentQuestionIndex + 1} of {totalQuestions}
           </Text>
-          <Text style={styles.score}>Score: 0/{totalQuestions}</Text>
+          <Text style={quizStyles.score}>Score: 0/{totalQuestions}</Text>
         </View>
 
         {/* Progress Bar */}
-        <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${progressPercentage}%` }]} />
+        <View style={quizStyles.progressBar}>
+          <View style={[quizStyles.progressFill, { width: `${progressPercentage}%` }]} />
         </View>
 
         {/* Category Badge */}
         {currentQuestion.category && (
-          <View style={styles.categoryContainer}>
-            <Text style={styles.categoryText}>{currentQuestion.category}</Text>
+          <View style={quizStyles.categoryContainer}>
+            <Text style={quizStyles.categoryText}>{currentQuestion.category}</Text>
           </View>
         )}
 
@@ -58,136 +58,31 @@ export default function QuizScreen() {
         />
 
         {/* Question Section */}
-        <View style={styles.questionContainer}>
-          <Text style={styles.questionText}>
+        <View style={quizStyles.questionContainer}>
+          <Text style={quizStyles.questionText}>
             {currentQuestion.question}
           </Text>
         </View>
 
         {/* Answer Buttons */}
-        <View style={styles.answersContainer}>
-          <TouchableOpacity style={styles.answerButton}>
-            <Text style={styles.answerText}>✓ True</Text>
+        <View style={quizStyles.answersContainer}>
+          <TouchableOpacity style={quizStyles.answerButton}>
+            <Text style={quizStyles.answerText}>✓ True</Text>
           </TouchableOpacity>
           
-          <TouchableOpacity style={styles.answerButton}>
-            <Text style={styles.answerText}>✗ False</Text>
+          <TouchableOpacity style={quizStyles.answerButton}>
+            <Text style={quizStyles.answerText}>✗ False</Text>
           </TouchableOpacity>
         </View>
 
         {/* Explanation Placeholder */}
         {currentQuestion.explanation && (
-          <View style={styles.explanationContainer}>
-            <Text style={styles.explanationTitle}>Did you know?</Text>
-            <Text style={styles.explanationText}>{currentQuestion.explanation}</Text>
+          <View style={quizStyles.explanationContainer}>
+            <Text style={quizStyles.explanationTitle}>Did you know?</Text>
+            <Text style={quizStyles.explanationText}>{currentQuestion.explanation}</Text>
           </View>
         )}
       </View>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    flex: 1,
-    padding: spacing.lg,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.md,
-  },
-  questionCounter: {
-    ...typography.cardDescription,
-    color: colors.textSecondary,
-  },
-  score: {
-    ...typography.cardDescription,
-    color: colors.primary,
-    fontWeight: '600',
-  },
-  progressBar: {
-    height: 8,
-    backgroundColor: '#e0e0e0',
-    borderRadius: 4,
-    marginBottom: spacing.lg,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.primary,
-    borderRadius: 4,
-  },
-  categoryContainer: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.primary,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: 16,
-    marginBottom: spacing.md,
-  },
-  categoryText: {
-    ...typography.cardDescription,
-    color: colors.cardBackground,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  questionContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: spacing.xl,
-  },
-  questionText: {
-    ...typography.title,
-    fontSize: 22,
-    lineHeight: 32,
-    textAlign: 'center',
-    color: colors.textPrimary,
-  },
-  answersContainer: {
-    gap: spacing.lg,
-    marginBottom: spacing.lg,
-  },
-  answerButton: {
-    backgroundColor: colors.cardBackground,
-    padding: spacing.lg,
-    borderRadius: spacing.sm,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: colors.primary,
-    elevation: 2,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  answerText: {
-    ...typography.cardTitle,
-    color: colors.textPrimary,
-  },
-  explanationContainer: {
-    backgroundColor: '#e3f2fd',
-    padding: spacing.lg,
-    borderRadius: spacing.sm,
-    borderLeftWidth: 4,
-    borderLeftColor: colors.primary,
-    marginTop: spacing.md,
-  },
-  explanationTitle: {
-    ...typography.cardTitle,
-    fontSize: 16,
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  explanationText: {
-    ...typography.cardDescription,
-    color: colors.textPrimary,
-    fontStyle: 'italic',
-  },
-});
