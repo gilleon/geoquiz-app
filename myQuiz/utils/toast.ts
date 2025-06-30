@@ -1,19 +1,22 @@
 import { Platform, ToastAndroid } from 'react-native';
 import Toast from 'react-native-toast-message';
 
+const showAndroidToast = (message: string, duration: number) => {
+  ToastAndroid.show(message, duration);
+};
+
+const showIOSToast = (type: 'success' | 'error' | 'info', text1: string, text2: string, duration: number) => {
+  Toast.show({ type, text1, text2, visibilityTime: duration, position: 'top', topOffset: 50 });
+};
+
 export const showToast = (message: string, duration: 'SHORT' | 'LONG' = 'LONG') => {
+  const androidDuration = duration === 'SHORT' ? ToastAndroid.SHORT : ToastAndroid.LONG;
+  const iosDuration = duration === 'SHORT' ? 2000 : 4000;
+
   if (Platform.OS === 'android') {
-    const toastDuration = duration === 'SHORT' ? ToastAndroid.SHORT : ToastAndroid.LONG;
-    ToastAndroid.show(message, toastDuration);
+    showAndroidToast(message, androidDuration);
   } else {
-    // For iOS, use react-native-toast-message
-    Toast.show({
-      type: 'info',
-      text1: 'Quiz Info',
-      text2: message,
-      visibilityTime: duration === 'SHORT' ? 2000 : 4000,
-      position: 'top',
-    });
+    showIOSToast('info', 'Quiz Info', message, iosDuration);
   }
 };
 
@@ -21,16 +24,9 @@ export const showSuccessToast = (message: string, explanation?: string) => {
   const fullMessage = explanation ? `${message}\n${explanation}` : message;
   
   if (Platform.OS === 'android') {
-    ToastAndroid.show(fullMessage, ToastAndroid.LONG);
+    showAndroidToast(fullMessage, ToastAndroid.LONG);
   } else {
-    // For iOS, use react-native-toast-message with success styling
-    Toast.show({
-      type: 'success',
-      text1: message,
-      text2: explanation || '',
-      visibilityTime: 4000,
-      position: 'top',
-    });
+    showIOSToast('success', message, explanation || '', 4000);
   }
 };
 
@@ -38,29 +34,16 @@ export const showErrorToast = (message: string, explanation?: string) => {
   const fullMessage = explanation ? `${message}\n${explanation}` : message;
   
   if (Platform.OS === 'android') {
-    ToastAndroid.show(fullMessage, ToastAndroid.LONG);
+    showAndroidToast(fullMessage, ToastAndroid.LONG);
   } else {
-    // For iOS, use react-native-toast-message with error styling
-    Toast.show({
-      type: 'error',
-      text1: message,
-      text2: explanation || '',
-      visibilityTime: 4000,
-      position: 'top',
-    });
+    showIOSToast('error', message, explanation || '', 4000);
   }
 };
 
 export const showInfoToast = (message: string) => {
   if (Platform.OS === 'android') {
-    ToastAndroid.show(message, ToastAndroid.SHORT);
+    showAndroidToast(message, ToastAndroid.SHORT);
   } else {
-    Toast.show({
-      type: 'info',
-      text1: 'Info',
-      text2: message,
-      visibilityTime: 2000,
-      position: 'bottom',
-    });
+    showIOSToast('info', 'Info', message, 2000);
   }
 };
