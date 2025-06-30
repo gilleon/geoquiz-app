@@ -1,18 +1,16 @@
 import { useState, useEffect } from 'react';
 import { router } from 'expo-router';
-import { SAMPLE_QUESTIONS, Question, getRandomQuestions } from '../data/questions';
+import { getRandomQuestions } from '../data/questions';
 
 export function useQuiz() {
-  const [questions, setQuestions] = useState<Question[]>([]);
+  const [questions] = useState(() => getRandomQuestions(7));
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<(boolean | null)[]>([]);
   const [score, setScore] = useState(0);
 
   useEffect(() => {
-    const randomizedQuestions = getRandomQuestions(SAMPLE_QUESTIONS.length);
-    setQuestions(randomizedQuestions);
-    setUserAnswers(new Array(randomizedQuestions.length).fill(null));
-  }, []);
+    setUserAnswers(new Array(questions.length).fill(null));
+  }, [questions]);
 
   useEffect(() => {
     const answeredCount = userAnswers.filter(answer => answer !== null).length;

@@ -49,8 +49,10 @@ export function getQuestionsByCategory(category: string): Question[] {
   return SAMPLE_QUESTIONS.filter(q => q.category === category);
 }
 
-// Enhanced helper function to get random questions with better shuffling
+// Enhanced helper function to get random questions with wrapping
 export function getRandomQuestions(count: number): Question[] {
+  if (count <= 0) return [];
+  
   const shuffled = [...SAMPLE_QUESTIONS];
   
   // Fisher-Yates shuffle algorithm for better randomization
@@ -59,7 +61,18 @@ export function getRandomQuestions(count: number): Question[] {
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   
-  return shuffled.slice(0, Math.min(count, shuffled.length));
+  // If we need more questions than available, wrap around
+  const result: Question[] = [];
+  for (let i = 0; i < count; i++) {
+    const question = shuffled[i % shuffled.length];
+    // Create a new question object with unique ID to avoid conflicts
+    result.push({
+      ...question,
+      id: `${question.id}_${Math.floor(i / shuffled.length)}`
+    });
+  }
+  
+  return result;
 }
 
 // Helper function to shuffle existing array of questions
@@ -72,4 +85,31 @@ export function shuffleQuestions(questions: Question[]): Question[] {
   }
   
   return shuffled;
+}
+
+// Helper function to get questions with wrapping for specific category
+export function getRandomQuestionsByCategory(category: string, count: number): Question[] {
+  const categoryQuestions = getQuestionsByCategory(category);
+  
+  if (categoryQuestions.length === 0 || count <= 0) return [];
+  
+  const shuffled = [...categoryQuestions];
+  
+  // Fisher-Yates shuffle
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  
+  // Wrap around if needed
+  const result: Question[] = [];
+  for (let i = 0; i < count; i++) {
+    const question = shuffled[i % shuffled.length];
+    result.push({
+      ...question,
+      id: `${question.id}_${Math.floor(i / shuffled.length)}`
+    });
+  }
+  
+  return result;
 }
