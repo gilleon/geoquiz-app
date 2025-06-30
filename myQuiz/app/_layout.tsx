@@ -1,6 +1,8 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Platform } from 'react-native';
+import Toast from 'react-native-toast-message';
 import { colors, typography } from "../styles/theme";
 
 export default function RootLayout() {
@@ -38,6 +40,7 @@ export default function RootLayout() {
           }} 
         />
       </Stack>
+      {Platform.OS === 'ios' && <Toast/>}
     </>
   );
 }
