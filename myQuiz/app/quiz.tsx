@@ -20,7 +20,7 @@ export default function QuizScreen() {
     score,
     progressPercentage,
     handleAnswer,
-    navigate, 
+    navigate,
     handleCheat,
   } = useQuiz();
 
@@ -29,93 +29,76 @@ export default function QuizScreen() {
 
   if (questions.length === 0) return null;
 
-  if (isLandscape) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.content}>
-          <View style={styles.leftColumn}>
-            <QuizHeader
-              currentQuestionIndex={currentQuestionIndex}
-              totalQuestions={questions.length}
-              score={score}
-              progressPercentage={progressPercentage}
-              category={currentQuestion.category}
-            />
+  const renderHeader = () => (
+    <QuizHeader
+      currentQuestionIndex={currentQuestionIndex}
+      totalQuestions={questions.length}
+      score={score}
+      progressPercentage={progressPercentage}
+      category={currentQuestion.category}
+    />
+  );
 
-            <QuestionDisplay
-              question={currentQuestion}
-              currentQuestionIndex={currentQuestionIndex}
-              totalQuestions={questions.length}
-              userAnswer={userAnswer}
-              isAnswered={isAnswered}
-            />
-          </View>
+  const renderQuestion = () => (
+    <QuestionDisplay
+      question={currentQuestion}
+      currentQuestionIndex={currentQuestionIndex}
+      totalQuestions={questions.length}
+      userAnswer={userAnswer}
+      isAnswered={isAnswered}
+    />
+  );
 
-          <View style={styles.rightColumn}>
-            <AnswerButtons
-              onAnswer={handleAnswer}
-              userAnswer={userAnswer}
-              correctAnswer={currentQuestion.correctAnswer}
-              isAnswered={isAnswered}
-              explanation={currentQuestion.explanation}
-            />
+  const renderAnswers = () => (
+    <AnswerButtons
+      onAnswer={handleAnswer}
+      userAnswer={userAnswer}
+      correctAnswer={currentQuestion.correctAnswer}
+      isAnswered={isAnswered}
+      explanation={currentQuestion.explanation}
+    />
+  );
 
-            <QuizNavigation
-              onPrevious={() => navigate('prev')}
-              onNext={() => navigate('next')}
-              isFirstQuestion={currentQuestionIndex === 0}
-              isLastQuestion={currentQuestionIndex === questions.length - 1}
-            />
+  const renderNavigation = () => (
+    <QuizNavigation
+      onPrevious={() => navigate('prev')}
+      onNext={() => navigate('next')}
+      isFirstQuestion={currentQuestionIndex === 0}
+      isLastQuestion={currentQuestionIndex === questions.length - 1}
+    />
+  );
 
-            <CheatButton 
-              onCheat={handleCheat}
-              isVisible={!isAnswered}
-            />
-          </View>
-        </View>
-        <Toast />
-      </SafeAreaView>
-    );
-  }
+  const renderCheat = () => (
+    <CheatButton 
+      onCheat={handleCheat}
+      isVisible={!isAnswered}
+    />
+  );
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <QuizHeader
-          currentQuestionIndex={currentQuestionIndex}
-          totalQuestions={questions.length}
-          score={score}
-          progressPercentage={progressPercentage}
-          category={currentQuestion.category}
-        />
-
-        <QuestionDisplay
-          question={currentQuestion}
-          currentQuestionIndex={currentQuestionIndex}
-          totalQuestions={questions.length}
-          userAnswer={userAnswer}
-          isAnswered={isAnswered}
-        />
-
-        <AnswerButtons
-          onAnswer={handleAnswer}
-          userAnswer={userAnswer}
-          correctAnswer={currentQuestion.correctAnswer}
-          isAnswered={isAnswered}
-          explanation={currentQuestion.explanation}
-        />
-
-        <QuizNavigation
-          onPrevious={() => navigate('prev')}
-          onNext={() => navigate('next')}
-          isFirstQuestion={currentQuestionIndex === 0}
-          isLastQuestion={currentQuestionIndex === questions.length - 1}
-        />
-
-        <CheatButton 
-          onCheat={handleCheat}
-          isVisible={!isAnswered}
-        />
+        {isLandscape ? (
+          <>
+            <View style={styles.leftColumn}>
+              {renderHeader()}
+              {renderQuestion()}
+            </View>
+            <View style={styles.rightColumn}>
+              {renderAnswers()}
+              {renderNavigation()}
+              {renderCheat()}
+            </View>
+          </>
+        ) : (
+          <>
+            {renderHeader()}
+            {renderQuestion()}
+            {renderAnswers()}
+            {renderNavigation()}
+            {renderCheat()}
+          </>
+        )}
       </View>
       <Toast />
     </SafeAreaView>
