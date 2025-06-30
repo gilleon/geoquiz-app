@@ -1,11 +1,13 @@
 import React from 'react';
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import Toast from 'react-native-toast-message';
 import { colors, typography } from "../styles/theme";
 
 export default function RootLayout() {
   return (
     <>
+      <StatusBar style="light" backgroundColor={colors.primary} />
       <Stack 
         screenOptions={{
           headerShown: true,
