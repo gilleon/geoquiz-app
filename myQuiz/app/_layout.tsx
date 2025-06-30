@@ -8,7 +8,7 @@ import { colors, typography } from "../styles/theme";
 export default function RootLayout() {
   return (
     <>
-      <StatusBar style="light" backgroundColor={colors.primary} />
+      <StatusBar style="dark"/>
       <Stack 
         screenOptions={{
           headerShown: true,
