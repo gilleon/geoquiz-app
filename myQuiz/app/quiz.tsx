@@ -1,6 +1,5 @@
 import React from "react";
 import { View, SafeAreaView } from "react-native";
-import Toast from "react-native-toast-message";
 import { QuizHeader } from "../components/QuizHeader";
 import { QuizNavigation } from "../components/QuizNavigation";
 import { AnswerButtons } from "../components/AnswerButtons";
@@ -100,7 +99,6 @@ export default function QuizScreen() {
           </>
         )}
       </View>
-      <Toast />
     </SafeAreaView>
   );
 }
