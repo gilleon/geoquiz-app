@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-na
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography } from '../styles/theme';
+import { useOrientation } from '../hooks/useOrientation';
 
 export default function QuizCompleteScreen() {
   const { score, totalQuestions } = useLocalSearchParams<{
@@ -10,94 +11,99 @@ export default function QuizCompleteScreen() {
     totalQuestions: string;
   }>();
 
+  const { isLandscape } = useOrientation();
   const finalScore = parseInt(score || '0');
   const total = parseInt(totalQuestions || '0');
   const percentage = Math.round((finalScore / total) * 100);
 
-  const getScoreMessage = () => {
-    if (percentage >= 80) return "Excellent! 🏆";
-    if (percentage >= 60) return "Good job! 👍";
-    if (percentage >= 40) return "Not bad! 👌";
-    return "Keep trying! 💪";
+  const getScoreData = () => {
+    if (percentage >= 80) return { message: "Excellent! 🏆", color: '#28a745' };
+    if (percentage >= 60) return { message: "Good job! 👍", color: '#17a2b8' };
+    if (percentage >= 40) return { message: "Not bad! 👌", color: '#ffc107' };
+    return { message: "Keep trying! 💪", color: '#dc3545' };
   };
 
-  const getScoreColor = () => {
-    if (percentage >= 80) return '#28a745';
-    if (percentage >= 60) return '#17a2b8';
-    if (percentage >= 40) return '#ffc107';
-    return '#dc3545';
-  };
+  const { message, color } = getScoreData();
+  const styles = getStyles(isLandscape);
 
-  const goToHome = () => {
-    router.push('/');
-  };
+  const goToHome = () => router.push('/');
+  const restartQuiz = () => router.push('/quiz');
 
-  const restartQuiz = () => {
-    router.push('/quiz');
-  };
+  const renderScoreSection = () => (
+    <>
+      <Ionicons 
+        name="trophy" 
+        size={isLandscape ? 60 : 80} 
+        color={color} 
+        style={styles.trophyIcon}
+      />
+      
+      <Text style={styles.completionTitle}>Quiz Complete!</Text>
+      
+      <View style={styles.scoreContainer}>
+        <Text style={styles.scoreText}>Your Score</Text>
+        <Text style={[styles.scoreNumbers, { color }]}>
+          {finalScore}/{total}
+        </Text>
+        <Text style={[styles.percentageText, { color }]}>
+          {percentage}%
+        </Text>
+      </View>
+      
+      <Text style={styles.messageText}>{message}</Text>
+    </>
+  );
+
+  const renderActionsSection = () => (
+    <>
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity 
+          style={[styles.primaryButton, { backgroundColor: color }]} 
+          onPress={restartQuiz}
+        >
+          <Ionicons name="refresh" size={18} color={colors.cardBackground} />
+          <Text style={styles.primaryButtonText}>Try Again</Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.secondaryButton} onPress={goToHome}>
+          <Ionicons name="home" size={18} color={colors.primary} />
+          <Text style={styles.secondaryButtonText}>Back to Home</Text>
+        </TouchableOpacity>
+      </View>
+      
+      <View style={styles.statsContainer}>
+        <View style={styles.statItem}>
+          <Ionicons name="checkmark-circle" size={20} color="#28a745" />
+          <Text style={styles.statText}>Correct: {finalScore}</Text>
+        </View>
+        <View style={styles.statItem}>
+          <Ionicons name="close-circle" size={20} color="#dc3545" />
+          <Text style={styles.statText}>Wrong: {total - finalScore}</Text>
+        </View>
+      </View>
+    </>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <Ionicons 
-          name="trophy" 
-          size={80} 
-          color={getScoreColor()} 
-          style={styles.trophyIcon}
-        />
-        
-        <Text style={styles.completionTitle}>Quiz Complete!</Text>
-        
-        <View style={styles.scoreContainer}>
-          <Text style={styles.scoreText}>
-            Your Score
-          </Text>
-          <Text style={[styles.scoreNumbers, { color: getScoreColor() }]}>
-            {finalScore}/{total}
-          </Text>
-          <Text style={[styles.percentageText, { color: getScoreColor() }]}>
-            {percentage}%
-          </Text>
-        </View>
-        
-        <Text style={styles.messageText}>
-          {getScoreMessage()}
-        </Text>
-        
-        <View style={styles.buttonContainer}>
-          <TouchableOpacity 
-            style={[styles.primaryButton, { backgroundColor: getScoreColor() }]} 
-            onPress={restartQuiz}
-          >
-            <Ionicons name="refresh" size={20} color={colors.cardBackground} />
-            <Text style={styles.primaryButtonText}>Try Again</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity 
-            style={styles.secondaryButton} 
-            onPress={goToHome}
-          >
-            <Ionicons name="home" size={20} color={colors.primary} />
-            <Text style={styles.secondaryButtonText}>Back to Home</Text>
-          </TouchableOpacity>
-        </View>
-        
-        <View style={styles.statsContainer}>
-          <View style={styles.statItem}>
-            <Ionicons name="checkmark-circle" size={24} color="#28a745" />
-            <Text style={styles.statText}>Correct: {finalScore}</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Ionicons name="close-circle" size={24} color="#dc3545" />
-            <Text style={styles.statText}>Wrong: {total - finalScore}</Text>
-          </View>
-        </View>
+        {isLandscape ? (
+          <>
+            <View style={styles.leftColumn}>{renderScoreSection()}</View>
+            <View style={styles.rightColumn}>{renderActionsSection()}</View>
+          </>
+        ) : (
+          <>
+            {renderScoreSection()}
+            {renderActionsSection()}
+          </>
+        )}
       </View>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (isLandscape: boolean) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -106,23 +112,34 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: spacing.xl,
+    padding: isLandscape ? spacing.lg : spacing.xl,
+    flexDirection: isLandscape ? 'row' : 'column',
+  },
+  leftColumn: {
+    flex: 1,
+    alignItems: 'center',
+    paddingRight: spacing.lg,
+  },
+  rightColumn: {
+    flex: 1,
+    alignItems: 'center',
+    paddingLeft: spacing.lg,
   },
   trophyIcon: {
-    marginBottom: spacing.xl,
+    marginBottom: isLandscape ? spacing.lg : spacing.xl,
   },
   completionTitle: {
     ...typography.title,
-    fontSize: 32,
+    fontSize: isLandscape ? 24 : 32,
     color: colors.textPrimary,
-    marginBottom: spacing.xl,
+    marginBottom: isLandscape ? spacing.lg : spacing.xl,
     textAlign: 'center',
     fontWeight: 'bold',
   },
   scoreContainer: {
     alignItems: 'center',
-    marginBottom: spacing.xl,
-    padding: spacing.lg,
+    marginBottom: isLandscape ? spacing.lg : spacing.xl,
+    padding: isLandscape ? spacing.md : spacing.lg,
     backgroundColor: colors.cardBackground,
     borderRadius: spacing.md,
     elevation: 3,
@@ -133,36 +150,36 @@ const styles = StyleSheet.create({
   },
   scoreText: {
     ...typography.cardDescription,
-    fontSize: 16,
+    fontSize: isLandscape ? 14 : 16,
     color: colors.textSecondary,
     marginBottom: spacing.sm,
   },
   scoreNumbers: {
     ...typography.title,
-    fontSize: 28,
+    fontSize: isLandscape ? 24 : 28,
     fontWeight: 'bold',
     marginBottom: spacing.xs,
   },
   percentageText: {
     ...typography.title,
-    fontSize: 48,
+    fontSize: isLandscape ? 36 : 48,
     fontWeight: 'bold',
   },
   messageText: {
     ...typography.cardDescription,
-    fontSize: 20,
+    fontSize: isLandscape ? 16 : 20,
     color: colors.textSecondary,
-    marginBottom: spacing.xl,
+    marginBottom: isLandscape ? spacing.lg : spacing.xl,
     textAlign: 'center',
     fontWeight: '600',
   },
   buttonContainer: {
     gap: spacing.md,
     width: '100%',
-    marginBottom: spacing.xl,
+    marginBottom: isLandscape ? spacing.lg : spacing.xl,
   },
   primaryButton: {
-    padding: spacing.lg,
+    padding: isLandscape ? spacing.md : spacing.lg,
     borderRadius: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
@@ -177,12 +194,12 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     ...typography.cardTitle,
     color: colors.cardBackground,
-    fontSize: 16,
+    fontSize: isLandscape ? 14 : 16,
     fontWeight: '600',
   },
   secondaryButton: {
     backgroundColor: colors.cardBackground,
-    padding: spacing.lg,
+    padding: isLandscape ? spacing.md : spacing.lg,
     borderRadius: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
@@ -194,7 +211,7 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     ...typography.cardTitle,
     color: colors.primary,
-    fontSize: 16,
+    fontSize: isLandscape ? 14 : 16,
     fontWeight: '600',
   },
   statsContainer: {
@@ -207,7 +224,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     backgroundColor: colors.cardBackground,
-    padding: spacing.md,
+    padding: isLandscape ? spacing.sm : spacing.md,
     borderRadius: spacing.sm,
     elevation: 1,
     shadowColor: colors.shadow,
@@ -219,5 +236,6 @@ const styles = StyleSheet.create({
     ...typography.cardDescription,
     color: colors.textPrimary,
     fontWeight: '600',
+    fontSize: isLandscape ? 12 : 14,
   },
 });
